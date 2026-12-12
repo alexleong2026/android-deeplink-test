@@ -20,7 +20,7 @@
   .btn small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px;}
   .btn:active{transform:scale(.97);}
   .a{background:#9ca3af;} .b{background:#38bdf8;} .c{background:#34d399;}
-  .d{background:linear-gradient(135deg,#e11d48,#fb7185);} .e{background:#a855f7;} .f{background:#f59e0b;} .g{background:#111827;} .c2{background:#6ee7b7;color:#065f46;}
+  .d{background:linear-gradient(135deg,#e11d48,#fb7185);} .e{background:#a855f7;} .f{background:#f59e0b;} .g{background:#111827;} .h{background:#0ea5e9;} .i{background:#8b5cf6;} .j{background:#ec4899;} .c2{background:#6ee7b7;color:#065f46;}
   .legend{margin-top:20px;background:#fff;border-radius:18px;padding:16px;font-size:13.5px;line-height:1.9;
           box-shadow:0 3px 14px rgba(0,0,0,.05);}
   .legend b{display:inline-block;min-width:22px;}
@@ -30,7 +30,7 @@
 <div class="wrap">
   <h1>Android 跳轉 App 測試</h1>
   <div class="intro">
-    用 <b>Android Chrome</b> 開呢頁（唔好用 PWA／微信內置瀏覽器）。每間機構有 A–G 七種寫法，
+    用 <b>Android Chrome</b> 開呢頁（唔好用 PWA／微信內置瀏覽器）。每間機構有 A–J 十種寫法，
     <b>建議先撳 D</b>，開到 app 就唔使試其他；D 唔得先逐個試埋。
     撳完記低邊個字母成功，話返俾 Muse 知。<br>
     前提：嗰間 app 要已經裝咗喺部機。
@@ -48,7 +48,10 @@
     <b>E</b> 同 D，但用 location.href 跳轉<br>
     <b>F</b> scheme+package＋失敗去 Play Store<br>
     <b>G</b> Play Store 探針：開到商店頁顯示「開啟」= 已安裝；「安裝」= 未安裝；「找不到」= package 錯<br>
-    <b>C2/C3</b>（只限支付寶）alipays:// 同 alipay:// 變體
+    <b>C2/C3</b>（只限支付寶）alipays:// 同 alipay:// 變體<br>
+    <b>H</b> VIEW+BROWSABLE+package（無 scheme）<br>
+    <b>I</b> MAIN+package（無 LAUNCHER category）<br>
+    <b>J</b> scheme+VIEW+BROWSABLE 顯式 category
   </div>
 </div>
 
@@ -90,11 +93,11 @@ function openHidden(url){
   setTimeout(() => document.body.removeChild(link), 100);
 }
 
-const LABELS = { A:'現行寫法', B:'scheme-only', C:'純 scheme', D:'MAIN 開主畫面', E:'MAIN (location)', F:'+Play Store 後備', G:'Play Store 探針' };
+const LABELS = { A:'現行寫法', B:'scheme-only', C:'純 scheme', D:'MAIN 開主畫面', E:'MAIN (location)', F:'+Play Store 後備', G:'Play Store 探針', H:'VIEW+BROWSABLE', I:'MAIN 無 category', J:'scheme+VIEW 顯式' };
 
 document.getElementById('list').innerHTML = APPS.map((app,i) => {
   const u = urls(app);
-  let btns = ['A','B','C','D','E','F'].filter(k => u[k]).map(k => {
+  let btns = ['A','B','C','D','E','F','H','I','J'].filter(k => u[k]).map(k => {
     if (k === 'A') return `<button class="btn a" onclick="openHidden('${u.A}')">${k}<small>${LABELS[k]}</small></button>`;
     if (k === 'E') return `<button class="btn e" onclick="location.href='${u.E}'">${k}<small>${LABELS[k]}</small></button>`;
     return `<a class="btn ${k.toLowerCase()}" href="${u[k]}">${k}<small>${LABELS[k]}</small></a>`;
