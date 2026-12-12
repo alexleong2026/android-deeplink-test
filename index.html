@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Android 跳轉 App 測試頁</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f3f4f6;color:#1f2937;}
+  .wrap{max-width:480px;margin:0 auto;padding:20px 16px 60px;}
+  h1{font-size:21px;font-weight:800;}
+  .intro{margin-top:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;
+         padding:13px 15px;font-size:14px;line-height:1.65;}
+  .inst{background:#fff;border-radius:18px;margin-top:16px;padding:16px;box-shadow:0 3px 14px rgba(0,0,0,.05);}
+  .inst h2{font-size:17px;font-weight:800;margin-bottom:4px;}
+  .inst .pkg{font-size:11px;color:#9ca3af;font-family:ui-monospace,monospace;margin-bottom:12px;word-break:break-all;}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .btn{display:block;text-align:center;text-decoration:none;border:none;cursor:pointer;font-family:inherit;
+       padding:13px 6px;border-radius:13px;font-size:14px;font-weight:700;color:#fff;line-height:1.35;}
+  .btn small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px;}
+  .btn:active{transform:scale(.97);}
+  .a{background:#9ca3af;} .b{background:#38bdf8;} .c{background:#34d399;}
+  .d{background:linear-gradient(135deg,#e11d48,#fb7185);} .e{background:#a855f7;} .f{background:#f59e0b;} .g{background:#111827;} .c2{background:#6ee7b7;color:#065f46;}
+  .legend{margin-top:20px;background:#fff;border-radius:18px;padding:16px;font-size:13.5px;line-height:1.9;
+          box-shadow:0 3px 14px rgba(0,0,0,.05);}
+  .legend b{display:inline-block;min-width:22px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Android 跳轉 App 測試</h1>
+  <div class="intro">
+    用 <b>Android Chrome</b> 開呢頁（唔好用 PWA／微信內置瀏覽器）。每間機構有 A–G 七種寫法，
+    <b>建議先撳 D</b>，開到 app 就唔使試其他；D 唔得先逐個試埋。
+    撳完記低邊個字母成功，話返俾 Muse 知。<br>
+    前提：嗰間 app 要已經裝咗喺部機。
+  </div>
+  <div class="intro" style="background:#eff6ff;border-color:#bfdbfe;color:#1e40af;margin-top:12px;">
+    <b>裝置資訊</b>（截圖俾 Muse 睇埋呢度）<br>
+    <span id="uaInfo" style="font-size:12px;word-break:break-all;"></span>
+  </div>
+  <div id="list"></div>
+  <div class="legend">
+    <b>A</b> 現行寫法（scheme+package，隱藏連結）— 對照組<br>
+    <b>B</b> scheme-only intent（MPay 成功嗰種寫法）<br>
+    <b>C</b> 純 scheme:// 連結<br>
+    <b>D</b> MAIN/LAUNCHER + package（唔靠 scheme 直接開主畫面）★ 先試呢個<br>
+    <b>E</b> 同 D，但用 location.href 跳轉<br>
+    <b>F</b> scheme+package＋失敗去 Play Store<br>
+    <b>G</b> Play Store 探針：開到商店頁顯示「開啟」= 已安裝；「安裝」= 未安裝；「找不到」= package 錯<br>
+    <b>C2/C3</b>（只限支付寶）alipays:// 同 alipay:// 變體
+  </div>
+</div>
+
+<script>
+document.getElementById('uaInfo').textContent =
+  navigator.userAgent + ' | display-mode: ' +
+  (window.matchMedia('(display-mode: standalone)').matches ? 'standalone (PWA)' : 'browser');
+
+const APPS = [
+  { name:'MPay（對照，現行已成功）', scheme:'mpay', pkg:null },
+  { name:'UePay', scheme:'uepay', pkg:'com.foorich.uepay' },
+  { name:'支付寶', scheme:'alipayqr', pkg:'com.eg.android.AlipayGphone', path:'platformapi/startapp?saId=10000007' },
+  { name:'豐付寶', scheme:'tfbmobilebank', pkg:'com.yitong.taifung.mbank.android' },
+  { name:'中國銀行', scheme:'bocmmobilebank', pkg:'com.bocmacau.com' },
+  { name:'工商銀行', scheme:'icbcabroadbank', pkg:'com.icbc.mobile.abroadbank' },
+  { name:'國際銀行', scheme:'libyht', pkg:'cn.com.xib.xibpb.lib' },
+  { name:'廣發銀行', scheme:'cgbaom', pkg:'com.cgbchina.aomen' },
+];
+
+function urls(app){
+  const host = app.path || '';
+  const fb = app.pkg ? `;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id='+app.pkg)}` : '';
+  return {
+    A: app.pkg ? `intent://${host}#Intent;scheme=${app.scheme};package=${app.pkg};end`
+               : `intent://#Intent;scheme=${app.scheme};end`,
+    B: `intent://#Intent;scheme=${app.scheme};end`,
+    C: `${app.scheme}://`,
+    D: app.pkg ? `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${app.pkg};end` : null,
+    E: app.pkg ? `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${app.pkg};end` : null,
+    F: app.pkg ? `intent://${host}#Intent;scheme=${app.scheme};package=${app.pkg}${fb};end` : null,
+  };
+}
+
+// A：複製現行 openApp 做法（隱藏連結程式點擊）
+function openHidden(url){
+  const link = document.createElement('a');
+  link.href = url; link.style.display = 'none'; link.target = '_top';
+  document.body.appendChild(link); link.click();
+  setTimeout(() => document.body.removeChild(link), 100);
+}
+
+const LABELS = { A:'現行寫法', B:'scheme-only', C:'純 scheme', D:'MAIN 開主畫面', E:'MAIN (location)', F:'+Play Store 後備', G:'Play Store 探針' };
+
+document.getElementById('list').innerHTML = APPS.map((app,i) => {
+  const u = urls(app);
+  let btns = ['A','B','C','D','E','F'].filter(k => u[k]).map(k => {
+    if (k === 'A') return `<button class="btn a" onclick="openHidden('${u.A}')">${k}<small>${LABELS[k]}</small></button>`;
+    if (k === 'E') return `<button class="btn e" onclick="location.href='${u.E}'">${k}<small>${LABELS[k]}</small></button>`;
+    return `<a class="btn ${k.toLowerCase()}" href="${u[k]}">${k}<small>${LABELS[k]}</small></a>`;
+  }).join('');
+  if (app.pkg) btns += `<a class="btn g" href="https://play.google.com/store/apps/details?id=${app.pkg}">G<small>${LABELS.G}</small></a>`;
+  if (app.name === '支付寶') btns +=
+    `<a class="btn c2" href="alipays://">C2<small>alipays://</small></a>` +
+    `<a class="btn c2" href="alipay://">C3<small>alipay://</small></a>`;
+  return `<section class="inst"><h2>${app.name}</h2>
+          <div class="pkg">scheme: ${app.scheme}:// ${app.pkg ? '· package: '+app.pkg : '· 無 package'}</div>
+          <div class="btns">${btns}</div></section>`;
+}).join('');
+</script>
+</body>
+</html>
