@@ -82,6 +82,9 @@ function urls(app){
     D: app.pkg ? `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${app.pkg};end` : null,
     E: app.pkg ? `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${app.pkg};end` : null,
     F: app.pkg ? `intent://${host}#Intent;scheme=${app.scheme};package=${app.pkg}${fb};end` : null,
+    H: app.pkg ? `intent://#Intent;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=${app.pkg};end` : null,
+    I: app.pkg ? `intent://#Intent;action=android.intent.action.MAIN;package=${app.pkg};end` : null,
+    J: app.pkg ? `intent://${host}#Intent;scheme=${app.scheme};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;category=android.intent.category.DEFAULT;package=${app.pkg};end` : null,
   };
 }
 
